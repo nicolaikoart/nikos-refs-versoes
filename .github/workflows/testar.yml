@@ -18,9 +18,12 @@ jobs:
       - run: npm install --no-audit --no-fund; pip install -q pillow
       - name: Instalar, usar, atualizar e desinstalar
         run: node testes/windows.js pacote
-      - uses: actions/upload-artifact@v4
+      - name: Guardar as fotos do teste
         if: always()
-        with: { name: provas, path: provas }
+        shell: bash
+        run: |
+          mkdir /tmp/f && cp provas/*.png /tmp/f/ && cd /tmp/f && git init -q -b fotos && git add -A
+          git -c user.name=teste -c user.email=noreply@github.com commit -qm "Fotos do teste $V" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fotos
       - name: Publicar
         if: hashFiles('pacote/ensaio') == ''
         shell: bash
