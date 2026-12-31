@@ -1,0 +1,9 @@
+version: 0.2.0
+files:
+  - url: NikosRefs-Setup-0.2.0.exe
+    sha512: 3TQ2rXrZEoyNFug4ZPXyjxwz78YCxN+cPRZLSvxsFWgMD5g5fH4FaB1V3Q9uMI/l1tYg189iU7pIrxHIInM5FQ==
+    size: 112523755
+path: NikosRefs-Setup-0.2.0.exe
+sha512: 3TQ2rXrZEoyNFug4ZPXyjxwz78YCxN+cPRZLSvxsFWgMD5g5fH4FaB1V3Q9uMI/l1tYg189iU7pIrxHIInM5FQ==
+releaseNotes: Atualização por dentro do programa. O Instagram não chama mais a chave de acesso do Windows, que dava erro ao entrar.
+releaseDate: '2026-12-31T21:23:52.793Z'
