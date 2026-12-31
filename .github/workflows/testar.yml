@@ -1,0 +1,31 @@
+name: Testar e publicar
+on: { push: { branches: [pacote] } }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Juntar o instalador
+        shell: bash
+        run: |
+          cd pacote; V=$(sed -n 's/^version: //p' latest.yml); E=NikosRefs-Setup-$V.exe; cat $E.parte* > $E; rm $E.parte*
+          test "$(openssl dgst -sha512 -binary $E | openssl base64 -A)" = "$(sed -n 's/^sha512: //p' latest.yml)"
+          echo "V=$V" >> $GITHUB_ENV; echo "C:\Program Files\Git\usr\bin" >> $GITHUB_PATH
+      - run: npm install --no-audit --no-fund; pip install -q pillow
+      - name: Instalar, usar, atualizar e desinstalar
+        run: node testes/windows.js pacote
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: provas, path: provas }
+      - name: Publicar
+        if: hashFiles('pacote/ensaio') == ''
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd pacote; E=NikosRefs-Setup-$V.exe; 7z a -tzip -mx1 NikosRefs-$V.zip $E > /dev/null
+          sed -n 's/^releaseNotes: //p' latest.yml > notas.txt
+          gh release create v$V $E $E.blockmap latest.yml NikosRefs-$V.zip --target main --title "Niko's Refs $V" --notes-file notas.txt
